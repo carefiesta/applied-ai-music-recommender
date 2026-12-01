@@ -13,3 +13,10 @@ venv/
 
 # Pytest cache
 .pytest_cache/
+
+# Secrets: never commit API keys
+.env
+.env.*
+
+# Runtime traces that are not the committed sample
+logs/tmp/
