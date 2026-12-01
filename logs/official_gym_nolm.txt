@@ -1,0 +1,48 @@
+Request: high energy pop for the gym
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=pop, mood=intense, energy=0.90, likes_acoustic=False, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 1.00.
+- Explain: wrote playlist notes with the template path (template fallback).
+- Log: saved the reasoning trace to ai_interactions.md.
+Profile: genre=pop, mood=intense, energy=0.90, likes_acoustic=False, source=rules
+Parser note: Set mood=intense from the retrieved notes.
+Retrieved notes:
+[song_notes.md | Gym Hero — Max Pulse | score 15.38]
+## Gym Hero — Max Pulse Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gym sessions. It can also show up for a pop listener who wants high energy, even when that listener asked for a differ...
+
+[listening_contexts.md | Gym, workouts, and running | score 14.25]
+## Gym, workouts, and running Gym sessions, lifting, and hard runs usually need high energy, an intense or pumped mood, and songs that are not acoustic. Gym Hero, Storm Runner, and Iron Horizon are the strongest catalog fits. Sunrise City can work if the listener still wants s...
+
+[song_notes.md | Carnival Lights — Sol Mar | score 9.38]
+## Carnival Lights — Sol Mar Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdoor afternoon. It can appear for a happy, high-energy listener even when that person asked for pop, because the ...
+
+[song_notes.md | Rooftop Lights — Indigo Parade | score 9.06]
+## Rooftop Lights — Indigo Parade Rooftop Lights is tagged indie pop, not pop. It is happy, fairly high energy (0.76), and good for an evening out or a walk at dusk. Because the scorer uses exact genre labels, a listener whose favorite genre is "pop" does not get the genre bon...
+
+[listening_contexts.md | Late-night studying and homework | score 8.75]
+## Late-night studying and homework Late-night studying, homework, coding, and quiet desk work usually need low energy, a chill or focused mood, and often lofi or other soft acoustic music. In this catalog, Library Rain, Midnight Coding, and Focus Flow are the closest fits. Sp...
+Confidence: 1.00
+Recommendations:
+1. Gym Hero — Max Pulse
+   Score: 5.0
+   Reasons: genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.5)
+   Note: Gym Hero by Max Pulse is an intense pop song with energy 0.93. It scored 5.0 from genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.5), and a note from song_notes.md says: Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gy....
+2. Sunrise City — Neon Echo
+   Score: 3.7
+   Reasons: genre match (+2.0); energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Sunrise City by Neon Echo is a happy pop song with energy 0.82. It scored 3.7 from genre match (+2.0); energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Sunrise City is a bright, happy pop track with high energy (0.82) and a clear dance pulse. It fits morning playlists, weekend errands, an....
+3. Storm Runner — Voltline
+   Score: 2.9
+   Reasons: mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4)
+   Note: Storm Runner by Voltline is an intense rock song with energy 0.91. It scored 2.9 from mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4), and a note from song_notes.md says: Storm Runner is the catalog's only rock song. It is intense, loud, and very high energy (0.91), with a fast tempo. It fits a hard run, a ....
+4. Iron Horizon — Grave Circuit
+   Score: 1.9
+   Reasons: energy closeness (+1.4); acoustic preference (+0.5)
+   Note: Iron Horizon by Grave Circuit is an angry metal song with energy 0.96. It scored 1.9 from energy closeness (+1.4); acoustic preference (+0.5), and a note from song_notes.md says: Iron Horizon is an angry metal song with extremely high energy (0.96) and almost no acoustic texture. It fits a hard workout, a cathartic....
+5. Carnival Lights — Sol Mar
+   Score: 1.7
+   Reasons: energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Carnival Lights by Sol Mar is a happy latin song with energy 0.85. It scored 1.7 from energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdo....

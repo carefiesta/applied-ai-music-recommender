@@ -1,0 +1,51 @@
+Request: sad high energy pop songs
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=pop, mood=sad, energy=0.90, likes_acoustic=True, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 0.32.
+- Explain: wrote playlist notes with the template path (template fallback).
+- Log: saved the reasoning trace to ai_interactions.md.
+Profile: genre=pop, mood=sad, energy=0.90, likes_acoustic=True, source=rules
+Parser note: Set likes_acoustic=yes from the retrieved notes.
+Retrieved notes:
+[song_notes.md | Rain On The Platform — Ada Quinn | score 18.00]
+## Rain On The Platform — Ada Quinn Rain On The Platform is a sad, slow blues song with low energy (0.33) and a very acoustic sound. It fits rainy weather, waiting, and a down mood. Along with Blue Window, it is one of only two clearly sad songs in the catalog, and both are sl...
+
+[listening_contexts.md | Sad or down moods | score 13.65]
+## Sad or down moods Requests for sad, down, or heartbreak music should lean on the two slow sad songs: Blue Window (folk) and Rain On The Platform (blues). Both have low energy. The catalog has no down-tempo pop label mix like that, and both of those sad songs are slow. When ...
+
+[listening_contexts.md | Gym, workouts, and running | score 11.70]
+## Gym, workouts, and running Gym sessions, lifting, and hard runs usually need high energy, an intense or pumped mood, and songs that are not acoustic. Gym Hero, Storm Runner, and Iron Horizon are the strongest catalog fits. Sunrise City can work if the listener still wants s...
+
+[genre_guide.md | Gaps worth knowing | score 8.25]
+## Gaps worth knowing There is only one rock song and two pop songs. There is no sad pop song. Both sad songs are slow and acoustic. If a request needs a mix that the catalog does not have, the assistant should say the fit is weak instead of inventing a song.
+
+[song_notes.md | Carnival Lights — Sol Mar | score 8.25]
+## Carnival Lights — Sol Mar Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdoor afternoon. It can appear for a happy, high-energy listener even when that person asked for pop, because the ...
+Confidence: 0.32
+Warnings:
+- The catalog has no song that is both pop and sad. The list shows the closest matches, but the fit is weak.
+- Confidence is low, so treat these picks as a rough match only.
+Recommendations:
+1. Sunrise City — Neon Echo
+   Score: 3.1
+   Reasons: genre match (+2.0); energy closeness (+1.4); acoustic preference (-0.3)
+   Note: Sunrise City by Neon Echo is a happy pop song with energy 0.82. It scored 3.1 from genre match (+2.0); energy closeness (+1.4); acoustic preference (-0.3), and a note from song_notes.md says: Sunrise City is a bright, happy pop track with high energy (0.82) and a clear dance pulse. It fits morning playlists, weekend errands, an....
+2. Gym Hero — Max Pulse
+   Score: 3.0
+   Reasons: genre match (+2.0); energy closeness (+1.5); acoustic preference (-0.5)
+   Note: Gym Hero by Max Pulse is an intense pop song with energy 0.93. It scored 3.0 from genre match (+2.0); energy closeness (+1.5); acoustic preference (-0.5), and a note from song_notes.md says: Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gy....
+3. Blue Window — Mira Lane
+   Score: 2.0
+   Reasons: mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.4)
+   Note: Blue Window by Mira Lane is a sad folk song with energy 0.30. It scored 2.0 from mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.4), and a note from song_notes.md says: Blue Window is a sad, slow folk song with low energy (0.30) and a very acoustic sound. It fits a quiet, down mood, a rainy afternoon, or ....
+4. Rain On The Platform — Ada Quinn
+   Score: 1.9
+   Reasons: mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.3)
+   Note: Rain On The Platform by Ada Quinn is a sad blues song with energy 0.33. It scored 1.9 from mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.3), and a note from song_notes.md says: Rain On The Platform is a sad, slow blues song with low energy (0.33) and a very acoustic sound. It fits rainy weather, waiting, and a do....
+5. Carnival Lights — Sol Mar
+   Score: 1.1
+   Reasons: energy closeness (+1.4); acoustic preference (-0.3)
+   Note: Carnival Lights by Sol Mar is a happy latin song with energy 0.85. It scored 1.1 from energy closeness (+1.4); acoustic preference (-0.3), and a note from song_notes.md says: Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdo....

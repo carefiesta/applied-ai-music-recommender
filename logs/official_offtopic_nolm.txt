@@ -1,0 +1,15 @@
+Request: What is the capital of France?
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 0 passage(s).
+- Parse: built a profile with genre=none, mood=none, energy=0.60, likes_acoustic=None, source=rules.
+- Rank: scored the catalog and kept 0 song(s).
+- Check: refused the request (I can only help with music and playlist requests for this catalog.)
+- Explain: skipped, because the request was refused or no songs were kept.
+- Log: saved the reasoning trace to ai_interactions.md.
+Profile: genre=none, mood=none, energy=0.60, likes_acoustic=None, source=rules
+Retrieved notes:
+No matching notes.
+Result: refused. I can only help with music and playlist requests for this catalog.
+Warnings:
+- This does not look like a music or playlist request.

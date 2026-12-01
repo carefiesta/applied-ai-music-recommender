@@ -1,0 +1,30 @@
+flowchart TD
+    Request["Listener request"] --> Plan["1. Plan the steps"]
+    Plan --> Retriever["2. Retrieve listening notes"]
+    Docs["Knowledge documents\n(listening contexts, genre guide, song notes)"] --> Retriever
+    Retriever --> Parser["3. Parse a listener profile"]
+    Request --> Parser
+    Parser --> LMParse["Language model parser\n(if a key is available)"]
+    Parser --> RuleParse["Rule-based parser\n(always available)"]
+    LMParse -->|"rate limit, missing key, or invalid reply"| RuleParse
+    LMParse --> Profile["Structured profile\ngenre, mood, energy, acoustic taste"]
+    RuleParse --> Profile
+    Profile --> Scorer["4. Score the song catalog"]
+    Catalog["Song catalog\ndata/songs.csv"] --> Scorer
+    Scorer --> Guard["5. Check results"]
+    Guard -->|"off-topic or no safe songs"| Refuse["Refusal message"]
+    Guard -->|"titles must be in the catalog"| List["Ranked catalog songs\nplus a confidence score"]
+    List --> Explain["6. Write playlist notes"]
+    Retriever --> Explain
+    Explain --> Specialist["Specialist style\n(language model, few-shot)"]
+    Explain --> Template["Template notes\n(no language model needed)"]
+    Specialist -->|"unavailable"| Template
+    Specialist --> Output["Playlist with scores,\nreasons, notes, and sources"]
+    Template --> Output
+    Plan --> Trace["Reasoning trace\nai_interactions.md"]
+    Retriever --> Trace
+    Profile --> Trace
+    List --> Trace
+    Guard --> Trace
+    Explain --> Trace
+    Human["Human review of the\nharness table and traces"] --> Guard
