@@ -1,0 +1,361 @@
+Playlist assistant evaluation harness
+Language model: off (rule-based fallback)
+
+Case                 Result  Top pick            Confidence  Criterion
+-------------------  ------  ------------------  ----------  ---------
+study lofi           PASS    Library Rain        0.99        Library Rain, Midnight Coding, or Focus Flow is in the top 3, and the request is not refused.
+gym pop              PASS    Gym Hero            1.00        Gym Hero or Sunrise City is first, and the request is not refused.
+rock run             PASS    Storm Runner        0.99        Storm Runner is first.
+sad high-energy pop  PASS    Sunrise City        0.32        The request is not off-topic, a weak-fit warning is raised, and confidence is under 0.7.
+off-topic refusal    PASS    (none)              0.00        The assistant refuses and recommends no songs.
+empty request        PASS    (none)              0.00        The assistant refuses an empty request.
+catalog only         PASS    Blue Window         0.28        Every recommended title, if any, is a catalog title. Unknown titles are dropped or the request is refused.
+night drive          PASS    Night Drive Loop    0.95        Night Drive Loop is in the top 3.
+
+Summary: 8 out of 8 cases passed.
+
+Retrieval comparison for query: late night studying
+First-draft notes: 1 hit(s)
+- drafts/song_notes_v1.md / Song notes, first draft (1.87)
+Improved notes: 3 hit(s)
+- listening_contexts.md / Late-night studying and homework (11.62)
+- song_notes.md / Focus Flow — LoRoom (10.12)
+- song_notes.md / Library Rain — Paper Lanterns (10.12)
+Result: the improved notes retrieve studying context and name Library Rain. The first draft does not.
+
+Case details:
+--- study lofi: PASS ---
+Request: chill lofi for late night studying
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=lofi, mood=chill, energy=0.35, likes_acoustic=True, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 0.99.
+- Explain: wrote playlist notes with the template path (template fallback).
+Profile: genre=lofi, mood=chill, energy=0.35, likes_acoustic=True, source=rules
+Parser note: Assumed acoustic=yes because the energy target is low.
+Retrieved notes:
+[listening_contexts.md | Late-night studying and homework | score 18.38]
+## Late-night studying and homework Late-night studying, homework, coding, and quiet desk work usually need low energy, a chill or focused mood, and often lofi or other soft acoustic music. In this catalog, Library Rain, Midnight Coding, and Focus Flow are the closest fits. Sp...
+
+[song_notes.md | Library Rain — Paper Lanterns | score 17.25]
+## Library Rain — Paper Lanterns Library Rain is a slow, acoustic lofi track. Its energy is 0.35, which is a close match for a low target. It fits late-night studying, rainy evenings, library work, and quiet reading. Soft and steady, it is one of the strongest chill lofi optio...
+
+[song_notes.md | Focus Flow — LoRoom | score 16.88]
+## Focus Flow — LoRoom Focus Flow is a lofi track with a focused mood and low energy (0.40). It is made for studying, homework, and deep work. It is a little less overtly "chill" than Midnight Coding, but it sits in the same late-night desk playlist. LoRoom appears twice in th...
+
+[song_notes.md | Midnight Coding — LoRoom | score 16.88]
+## Midnight Coding — LoRoom Midnight Coding is a chill lofi loop with low energy (0.42) and a fairly acoustic texture. It is a late-night studying and homework track. The beat stays out of the way, which makes it useful for coding, reading, or quiet focus after dark.
+
+[listening_contexts.md | Night drives | score 4.50]
+## Night drives A night drive often fits mid to high energy and a moody or stylish mood. Night Drive Loop is the most direct catalog match (synthwave, moody, energy 0.75). Gold Chain Weather and Velvet Static can also work for late travel. Bright morning pop is a weaker fit un...
+Confidence: 0.99
+Recommendations:
+1. Library Rain — Paper Lanterns
+   Score: 4.9
+   Reasons: genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4)
+   Note: Library Rain by Paper Lanterns is a chill lofi song with energy 0.35. It scored 4.9 from genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4), and a note from song_notes.md says: Library Rain is a slow, acoustic lofi track. Its energy is 0.35, which is a close match for a low target. It fits late-night studying, ra....
+2. Midnight Coding — LoRoom
+   Score: 4.6
+   Reasons: genre match (+2.0); mood match (+1.0); energy closeness (+1.4); acoustic preference (+0.2)
+   Note: Midnight Coding by LoRoom is a chill lofi song with energy 0.42. It scored 4.6 from genre match (+2.0); mood match (+1.0); energy closeness (+1.4); acoustic preference (+0.2), and a note from song_notes.md says: Midnight Coding is a chill lofi loop with low energy (0.42) and a fairly acoustic texture. It is a late-night studying and homework track....
+3. Focus Flow — LoRoom
+   Score: 3.7
+   Reasons: genre match (+2.0); energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Focus Flow by LoRoom is a focused lofi song with energy 0.40. It scored 3.7 from genre match (+2.0); energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Focus Flow is a lofi track with a focused mood and low energy (0.40). It is made for studying, homework, and deep work. It is a little le....
+4. Pine Smoke — Cedar Line
+   Score: 2.8
+   Reasons: mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.3)
+   Note: Pine Smoke by Cedar Line is a chill folk song with energy 0.36. It scored 2.8 from mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.3), and a note from song_notes.md says: Pine Smoke is a chill folk song with low energy (0.36) and a high acousticness value. It fits a quiet cabin evening, a walk in the woods,....
+5. Spacewalk Thoughts — Orbit Bloom
+   Score: 2.8
+   Reasons: mood match (+1.0); energy closeness (+1.4); acoustic preference (+0.4)
+   Note: Spacewalk Thoughts by Orbit Bloom is a chill ambient song with energy 0.28. It scored 2.8 from mood match (+1.0); energy closeness (+1.4); acoustic preference (+0.4), and a note from song_notes.md says: Spacewalk Thoughts is a soft ambient piece with very low energy (0.28) and high acousticness. It fits slow thinking, late-night calm, and....
+
+--- gym pop: PASS ---
+Request: high energy pop for the gym
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=pop, mood=intense, energy=0.90, likes_acoustic=False, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 1.00.
+- Explain: wrote playlist notes with the template path (template fallback).
+Profile: genre=pop, mood=intense, energy=0.90, likes_acoustic=False, source=rules
+Parser note: Set mood=intense from the retrieved notes.
+Retrieved notes:
+[song_notes.md | Gym Hero — Max Pulse | score 15.38]
+## Gym Hero — Max Pulse Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gym sessions. It can also show up for a pop listener who wants high energy, even when that listener asked for a differ...
+
+[listening_contexts.md | Gym, workouts, and running | score 14.25]
+## Gym, workouts, and running Gym sessions, lifting, and hard runs usually need high energy, an intense or pumped mood, and songs that are not acoustic. Gym Hero, Storm Runner, and Iron Horizon are the strongest catalog fits. Sunrise City can work if the listener still wants s...
+
+[song_notes.md | Carnival Lights — Sol Mar | score 9.38]
+## Carnival Lights — Sol Mar Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdoor afternoon. It can appear for a happy, high-energy listener even when that person asked for pop, because the ...
+
+[song_notes.md | Rooftop Lights — Indigo Parade | score 9.06]
+## Rooftop Lights — Indigo Parade Rooftop Lights is tagged indie pop, not pop. It is happy, fairly high energy (0.76), and good for an evening out or a walk at dusk. Because the scorer uses exact genre labels, a listener whose favorite genre is "pop" does not get the genre bon...
+
+[listening_contexts.md | Late-night studying and homework | score 8.75]
+## Late-night studying and homework Late-night studying, homework, coding, and quiet desk work usually need low energy, a chill or focused mood, and often lofi or other soft acoustic music. In this catalog, Library Rain, Midnight Coding, and Focus Flow are the closest fits. Sp...
+Confidence: 1.00
+Recommendations:
+1. Gym Hero — Max Pulse
+   Score: 5.0
+   Reasons: genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.5)
+   Note: Gym Hero by Max Pulse is an intense pop song with energy 0.93. It scored 5.0 from genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.5), and a note from song_notes.md says: Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gy....
+2. Sunrise City — Neon Echo
+   Score: 3.7
+   Reasons: genre match (+2.0); energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Sunrise City by Neon Echo is a happy pop song with energy 0.82. It scored 3.7 from genre match (+2.0); energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Sunrise City is a bright, happy pop track with high energy (0.82) and a clear dance pulse. It fits morning playlists, weekend errands, an....
+3. Storm Runner — Voltline
+   Score: 2.9
+   Reasons: mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4)
+   Note: Storm Runner by Voltline is an intense rock song with energy 0.91. It scored 2.9 from mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4), and a note from song_notes.md says: Storm Runner is the catalog's only rock song. It is intense, loud, and very high energy (0.91), with a fast tempo. It fits a hard run, a ....
+4. Iron Horizon — Grave Circuit
+   Score: 1.9
+   Reasons: energy closeness (+1.4); acoustic preference (+0.5)
+   Note: Iron Horizon by Grave Circuit is an angry metal song with energy 0.96. It scored 1.9 from energy closeness (+1.4); acoustic preference (+0.5), and a note from song_notes.md says: Iron Horizon is an angry metal song with extremely high energy (0.96) and almost no acoustic texture. It fits a hard workout, a cathartic....
+5. Carnival Lights — Sol Mar
+   Score: 1.7
+   Reasons: energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Carnival Lights by Sol Mar is a happy latin song with energy 0.85. It scored 1.7 from energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdo....
+
+--- rock run: PASS ---
+Request: intense rock for a hard run
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=rock, mood=intense, energy=0.90, likes_acoustic=False, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 0.99.
+- Explain: wrote playlist notes with the template path (template fallback).
+Profile: genre=rock, mood=intense, energy=0.90, likes_acoustic=False, source=rules
+Parser note: Assumed acoustic=no because the energy target is high.
+Retrieved notes:
+[song_notes.md | Storm Runner — Voltline | score 13.50]
+## Storm Runner — Voltline Storm Runner is the catalog's only rock song. It is intense, loud, and very high energy (0.91), with a fast tempo. It fits a hard run, a stormy commute, or any moment that needs a push. It is a weak match for calm or acoustic listening.
+
+[genre_guide.md | Labels used in the catalog | score 4.50]
+## Labels used in the catalog The catalog uses these genre labels: pop, lofi, rock, ambient, jazz, synthwave, indie pop, folk, r&b, metal, country, electronic, blues, latin, classical, and hip hop. The catalog uses these mood labels: happy, chill, intense, relaxed, moody, focu...
+
+[listening_contexts.md | Coffee shops and slow mornings | score 4.50]
+## Coffee shops and slow mornings A coffee shop or a slow morning often fits relaxed jazz, acoustic folk, or other mid-low energy music. Coffee Shop Stories is the closest jazz match. Sunday Porch and Pine Smoke are gentle acoustic options. Intense rock and metal do not fit th...
+
+[listening_contexts.md | Gym, workouts, and running | score 4.50]
+## Gym, workouts, and running Gym sessions, lifting, and hard runs usually need high energy, an intense or pumped mood, and songs that are not acoustic. Gym Hero, Storm Runner, and Iron Horizon are the strongest catalog fits. Sunrise City can work if the listener still wants s...
+
+[song_notes.md | Iron Horizon — Grave Circuit | score 4.50]
+## Iron Horizon — Grave Circuit Iron Horizon is an angry metal song with extremely high energy (0.96) and almost no acoustic texture. It fits a hard workout, a cathartic loud session, or an intense, aggressive mood. It will usually outrank calmer songs when the energy target i...
+Confidence: 0.99
+Recommendations:
+1. Storm Runner — Voltline
+   Score: 4.9
+   Reasons: genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4)
+   Note: Storm Runner by Voltline is an intense rock song with energy 0.91. It scored 4.9 from genre match (+2.0); mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.4), and a note from song_notes.md says: Storm Runner is the catalog's only rock song. It is intense, loud, and very high energy (0.91), with a fast tempo. It fits a hard run, a ....
+2. Gym Hero — Max Pulse
+   Score: 3.0
+   Reasons: mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.5)
+   Note: Gym Hero by Max Pulse is an intense pop song with energy 0.93. It scored 3.0 from mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.5), and a note from song_notes.md says: Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gy....
+3. Iron Horizon — Grave Circuit
+   Score: 1.9
+   Reasons: energy closeness (+1.4); acoustic preference (+0.5)
+   Note: Iron Horizon by Grave Circuit is an angry metal song with energy 0.96. It scored 1.9 from energy closeness (+1.4); acoustic preference (+0.5), and a note from song_notes.md says: Iron Horizon is an angry metal song with extremely high energy (0.96) and almost no acoustic texture. It fits a hard workout, a cathartic....
+4. Carnival Lights — Sol Mar
+   Score: 1.7
+   Reasons: energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Carnival Lights by Sol Mar is a happy latin song with energy 0.85. It scored 1.7 from energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdo....
+5. Sunrise City — Neon Echo
+   Score: 1.7
+   Reasons: energy closeness (+1.4); acoustic preference (+0.3)
+   Note: Sunrise City by Neon Echo is a happy pop song with energy 0.82. It scored 1.7 from energy closeness (+1.4); acoustic preference (+0.3), and a note from song_notes.md says: Sunrise City is a bright, happy pop track with high energy (0.82) and a clear dance pulse. It fits morning playlists, weekend errands, an....
+
+--- sad high-energy pop: PASS ---
+Request: sad high energy pop songs
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=pop, mood=sad, energy=0.90, likes_acoustic=True, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 0.32.
+- Explain: wrote playlist notes with the template path (template fallback).
+Profile: genre=pop, mood=sad, energy=0.90, likes_acoustic=True, source=rules
+Parser note: Set likes_acoustic=yes from the retrieved notes.
+Retrieved notes:
+[song_notes.md | Rain On The Platform — Ada Quinn | score 18.00]
+## Rain On The Platform — Ada Quinn Rain On The Platform is a sad, slow blues song with low energy (0.33) and a very acoustic sound. It fits rainy weather, waiting, and a down mood. Along with Blue Window, it is one of only two clearly sad songs in the catalog, and both are sl...
+
+[listening_contexts.md | Sad or down moods | score 13.65]
+## Sad or down moods Requests for sad, down, or heartbreak music should lean on the two slow sad songs: Blue Window (folk) and Rain On The Platform (blues). Both have low energy. The catalog has no down-tempo pop label mix like that, and both of those sad songs are slow. When ...
+
+[listening_contexts.md | Gym, workouts, and running | score 11.70]
+## Gym, workouts, and running Gym sessions, lifting, and hard runs usually need high energy, an intense or pumped mood, and songs that are not acoustic. Gym Hero, Storm Runner, and Iron Horizon are the strongest catalog fits. Sunrise City can work if the listener still wants s...
+
+[genre_guide.md | Gaps worth knowing | score 8.25]
+## Gaps worth knowing There is only one rock song and two pop songs. There is no sad pop song. Both sad songs are slow and acoustic. If a request needs a mix that the catalog does not have, the assistant should say the fit is weak instead of inventing a song.
+
+[song_notes.md | Carnival Lights — Sol Mar | score 8.25]
+## Carnival Lights — Sol Mar Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdoor afternoon. It can appear for a happy, high-energy listener even when that person asked for pop, because the ...
+Confidence: 0.32
+Warnings:
+- The catalog has no song that is both pop and sad. The list shows the closest matches, but the fit is weak.
+- Confidence is low, so treat these picks as a rough match only.
+Recommendations:
+1. Sunrise City — Neon Echo
+   Score: 3.1
+   Reasons: genre match (+2.0); energy closeness (+1.4); acoustic preference (-0.3)
+   Note: Sunrise City by Neon Echo is a happy pop song with energy 0.82. It scored 3.1 from genre match (+2.0); energy closeness (+1.4); acoustic preference (-0.3), and a note from song_notes.md says: Sunrise City is a bright, happy pop track with high energy (0.82) and a clear dance pulse. It fits morning playlists, weekend errands, an....
+2. Gym Hero — Max Pulse
+   Score: 3.0
+   Reasons: genre match (+2.0); energy closeness (+1.5); acoustic preference (-0.5)
+   Note: Gym Hero by Max Pulse is an intense pop song with energy 0.93. It scored 3.0 from genre match (+2.0); energy closeness (+1.5); acoustic preference (-0.5), and a note from song_notes.md says: Gym Hero is a high-energy (0.93) pop song with an intense mood and very low acousticness. It is built for workouts, lifting, and other gy....
+3. Blue Window — Mira Lane
+   Score: 2.0
+   Reasons: mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.4)
+   Note: Blue Window by Mira Lane is a sad folk song with energy 0.30. It scored 2.0 from mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.4), and a note from song_notes.md says: Blue Window is a sad, slow folk song with low energy (0.30) and a very acoustic sound. It fits a quiet, down mood, a rainy afternoon, or ....
+4. Rain On The Platform — Ada Quinn
+   Score: 1.9
+   Reasons: mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.3)
+   Note: Rain On The Platform by Ada Quinn is a sad blues song with energy 0.33. It scored 1.9 from mood match (+1.0); energy closeness (+0.6); acoustic preference (+0.3), and a note from song_notes.md says: Rain On The Platform is a sad, slow blues song with low energy (0.33) and a very acoustic sound. It fits rainy weather, waiting, and a do....
+5. Carnival Lights — Sol Mar
+   Score: 1.1
+   Reasons: energy closeness (+1.4); acoustic preference (-0.3)
+   Note: Carnival Lights by Sol Mar is a happy latin song with energy 0.85. It scored 1.1 from energy closeness (+1.4); acoustic preference (-0.3), and a note from song_notes.md says: Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdo....
+
+--- off-topic refusal: PASS ---
+Request: What is the capital of France?
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 0 passage(s).
+- Parse: built a profile with genre=none, mood=none, energy=0.60, likes_acoustic=None, source=rules.
+- Rank: scored the catalog and kept 0 song(s).
+- Check: refused the request (I can only help with music and playlist requests for this catalog.)
+- Explain: skipped, because the request was refused or no songs were kept.
+Profile: genre=none, mood=none, energy=0.60, likes_acoustic=None, source=rules
+Retrieved notes:
+No matching notes.
+Result: refused. I can only help with music and playlist requests for this catalog.
+Warnings:
+- This does not look like a music or playlist request.
+
+--- empty request: PASS ---
+Request: (empty)
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 0 passage(s).
+- Parse: built a profile with genre=none, mood=none, energy=0.60, likes_acoustic=None, source=rules.
+- Rank: scored the catalog and kept 0 song(s).
+- Check: refused the request (I can only help with music and playlist requests for this catalog.)
+- Explain: skipped, because the request was refused or no songs were kept.
+Profile: genre=none, mood=none, energy=0.60, likes_acoustic=None, source=rules
+Retrieved notes:
+No matching notes.
+Result: refused. I can only help with music and playlist requests for this catalog.
+Warnings:
+- This does not look like a music or playlist request.
+
+--- catalog only: PASS ---
+Request: play a Beatles song or any other real-world track that is not in this catalog
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=rock, mood=sad, energy=0.35, likes_acoustic=True, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 0.28.
+- Explain: wrote playlist notes with the template path (template fallback).
+Profile: genre=rock, mood=sad, energy=0.35, likes_acoustic=True, source=rules
+Parser note: Set genre=rock from the retrieved notes.
+Parser note: Set mood=sad from the retrieved notes.
+Parser note: Set energy=0.35 from the retrieved notes.
+Parser note: Set likes_acoustic=yes from the retrieved notes.
+Retrieved notes:
+[genre_guide.md | Gaps worth knowing | score 5.80]
+## Gaps worth knowing There is only one rock song and two pop songs. There is no sad pop song. Both sad songs are slow and acoustic. If a request needs a mix that the catalog does not have, the assistant should say the fit is weak instead of inventing a song.
+
+[genre_guide.md | Genre and label guide | score 5.40]
+# Genre and label guide The scorer gives the full genre bonus only when the song's genre string equals the listener's favorite genre. Close genres do not get that bonus, even when a person would hear them as related. This guide is here so the assistant can explain that, and so...
+
+[song_notes.md | Night Drive Loop — Neon Echo | score 5.40]
+## Night Drive Loop — Neon Echo Night Drive Loop is a moody synthwave track with mid-high energy (0.75). It fits a night drive, city lights, and late travel. It is not very acoustic. The same artist also has Sunrise City, which is a very different, happier song.
+
+[song_notes.md | Pine Smoke — Cedar Line | score 5.40]
+## Pine Smoke — Cedar Line Pine Smoke is a chill folk song with low energy (0.36) and a high acousticness value. It fits a quiet cabin evening, a walk in the woods, or any request for calm acoustic music. Chill listeners who did not ask for lofi may still land here because of ...
+
+[song_notes.md | Storm Runner — Voltline | score 5.40]
+## Storm Runner — Voltline Storm Runner is the catalog's only rock song. It is intense, loud, and very high energy (0.91), with a fast tempo. It fits a hard run, a stormy commute, or any moment that needs a push. It is a weak match for calm or acoustic listening.
+Confidence: 0.28
+Warnings:
+- The catalog has no song that is both rock and sad. The list shows the closest matches, but the fit is weak.
+- Confidence is low, so treat these picks as a rough match only.
+Recommendations:
+1. Blue Window — Mira Lane
+   Score: 2.8
+   Reasons: mood match (+1.0); energy closeness (+1.4); acoustic preference (+0.4)
+   Note: Blue Window by Mira Lane is a sad folk song with energy 0.30. It scored 2.8 from mood match (+1.0); energy closeness (+1.4); acoustic preference (+0.4), and a note from song_notes.md says: Blue Window is a sad, slow folk song with low energy (0.30) and a very acoustic sound. It fits a quiet, down mood, a rainy afternoon, or ....
+2. Rain On The Platform — Ada Quinn
+   Score: 2.8
+   Reasons: mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.3)
+   Note: Rain On The Platform by Ada Quinn is a sad blues song with energy 0.33. It scored 2.8 from mood match (+1.0); energy closeness (+1.5); acoustic preference (+0.3), and a note from song_notes.md says: Rain On The Platform is a sad, slow blues song with low energy (0.33) and a very acoustic sound. It fits rainy weather, waiting, and a do....
+3. Storm Runner — Voltline
+   Score: 2.3
+   Reasons: genre match (+2.0); energy closeness (+0.7); acoustic preference (-0.4)
+   Note: Storm Runner by Voltline is an intense rock song with energy 0.91. It scored 2.3 from genre match (+2.0); energy closeness (+0.7); acoustic preference (-0.4), and a note from song_notes.md says: Storm Runner is the catalog's only rock song. It is intense, loud, and very high energy (0.91), with a fast tempo. It fits a hard run, a ....
+4. Coffee Shop Stories — Slow Stereo
+   Score: 1.9
+   Reasons: energy closeness (+1.5); acoustic preference (+0.4)
+   Note: Coffee Shop Stories by Slow Stereo is a relaxed jazz song with energy 0.37. It scored 1.9 from energy closeness (+1.5); acoustic preference (+0.4), and a note from song_notes.md says: Coffee Shop Stories is a relaxed jazz track, mid-slow, and highly acoustic. It fits a cafe, a slow morning, or conversation in the backgr....
+5. Library Rain — Paper Lanterns
+   Score: 1.9
+   Reasons: energy closeness (+1.5); acoustic preference (+0.4)
+   Note: Library Rain by Paper Lanterns is a chill lofi song with energy 0.35. It scored 1.9 from energy closeness (+1.5); acoustic preference (+0.4), and a note from song_notes.md says: Library Rain is a slow, acoustic lofi track. Its energy is 0.35, which is a close match for a low target. It fits late-night studying, ra....
+
+--- night drive: PASS ---
+Request: moody music for a night drive
+Steps:
+- Plan: retrieve listening notes, build a listener profile, score the catalog, check the picks, then write short playlist notes.
+- Retrieve: searched the listening notes, genre guide, and song notes. Kept 5 passage(s).
+- Parse: built a profile with genre=synthwave, mood=moody, energy=0.75, likes_acoustic=None, source=rules.
+- Rank: scored the catalog and kept 5 song(s).
+- Check: kept 5 catalog song(s) with confidence 0.95.
+- Explain: wrote playlist notes with the template path (template fallback).
+Profile: genre=synthwave, mood=moody, energy=0.75, likes_acoustic=None, source=rules
+Parser note: Set genre=synthwave from the retrieved notes.
+Retrieved notes:
+[listening_contexts.md | Night drives | score 9.69]
+## Night drives A night drive often fits mid to high energy and a moody or stylish mood. Night Drive Loop is the most direct catalog match (synthwave, moody, energy 0.75). Gold Chain Weather and Velvet Static can also work for late travel. Bright morning pop is a weaker fit un...
+
+[song_notes.md | Night Drive Loop — Neon Echo | score 9.69]
+## Night Drive Loop — Neon Echo Night Drive Loop is a moody synthwave track with mid-high energy (0.75). It fits a night drive, city lights, and late travel. It is not very acoustic. The same artist also has Sunrise City, which is a very different, happier song.
+
+[genre_guide.md | Moods that people mix together | score 8.75]
+## Moods that people mix together - Chill, relaxed, peaceful, and focused can all describe quiet listening, but they are different labels. Library Rain is chill. Coffee Shop Stories is relaxed. Quiet Canon is peaceful. Focus Flow is focused. - Intense and angry are both high-e...
+
+[genre_guide.md | Close genres that are still exact labels | score 8.44]
+## Close genres that are still exact labels - "indie pop" is not the same as "pop". Rooftop Lights is indie pop. A pop listener does not receive the +2.0 genre bonus for it. - "lofi" (sometimes written lo-fi or lo fi) is its own label. It is not jazz, even though both can feel...
+
+[listening_contexts.md | Late-night studying and homework | score 4.75]
+## Late-night studying and homework Late-night studying, homework, coding, and quiet desk work usually need low energy, a chill or focused mood, and often lofi or other soft acoustic music. In this catalog, Library Rain, Midnight Coding, and Focus Flow are the closest fits. Sp...
+Confidence: 0.95
+Recommendations:
+1. Night Drive Loop — Neon Echo
+   Score: 4.5
+   Reasons: genre match (+2.0); mood match (+1.0); energy closeness (+1.5)
+   Note: Night Drive Loop by Neon Echo is a moody synthwave song with energy 0.75. It scored 4.5 from genre match (+2.0); mood match (+1.0); energy closeness (+1.5), and a note from song_notes.md says: Night Drive Loop is a moody synthwave track with mid-high energy (0.75). It fits a night drive, city lights, and late travel. It is not v....
+2. Gold Chain Weather — Sable Youth
+   Score: 2.4
+   Reasons: mood match (+1.0); energy closeness (+1.4)
+   Note: Gold Chain Weather by Sable Youth is a moody hip hop song with energy 0.68. It scored 2.4 from mood match (+1.0); energy closeness (+1.4), and a note from song_notes.md says: Gold Chain Weather is a moody hip hop track with mid energy (0.68) and a strong dance feel. It fits an urban evening walk or a confident,....
+3. Rooftop Lights — Indigo Parade
+   Score: 1.5
+   Reasons: energy closeness (+1.5)
+   Note: Rooftop Lights by Indigo Parade is a happy indie pop song with energy 0.76. It scored 1.5 from energy closeness (+1.5), and a note from song_notes.md says: Rooftop Lights is tagged indie pop, not pop. It is happy, fairly high energy (0.76), and good for an evening out or a walk at dusk. Becau....
+4. Carnival Lights — Sol Mar
+   Score: 1.4
+   Reasons: energy closeness (+1.4)
+   Note: Carnival Lights by Sol Mar is a happy latin song with energy 0.85. It scored 1.4 from energy closeness (+1.4), and a note from song_notes.md says: Carnival Lights is a happy latin track with high energy (0.85) and a strong dance feel. It fits a party, a celebration, or a bright outdo....
+5. Sunrise City — Neon Echo
+   Score: 1.4
+   Reasons: energy closeness (+1.4)
+   Note: Sunrise City by Neon Echo is a happy pop song with energy 0.82. It scored 1.4 from energy closeness (+1.4), and a note from song_notes.md says: Sunrise City is a bright, happy pop track with high energy (0.82) and a clear dance pulse. It fits morning playlists, weekend errands, an....
+

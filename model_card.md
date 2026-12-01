@@ -1,105 +1,67 @@
-# 🎧 Model Card: Music Recommender Simulation
+# Model Card: VibeFinder Applied
 
-## 1. Model Name
+## Model name
 
-**VibeFinder 1.0**
+**VibeFinder Applied 1.0**
 
-This is a small classroom recommender. The name is just a label for the scoring recipe in this project.
+This is a classroom playlist guide built on top of the Module 3 Music Recommender Simulation, which I had labeled VibeFinder 1.0. The name still refers to the same scoring recipe. The new version adds document lookup, a written-request parser, guardrails, and short playlist notes.
 
----
+## Intended use
 
-## 2. Intended Use
+The system is meant to turn one written listening request into a short ranked playlist, show why each song scored the way it did, and point back to the notes it used. It is for a student exploring how a content-based recommender can be made a little more careful, not for a real music service.
 
-The goal is to turn one listener profile into a ranked list of songs and to show why each song scored the way it did.
+It assumes the listener is asking about music in this 20-song classroom catalog. It should not be used to choose what a real person hears, to decide which artists get promoted, or to judge whether a song is good. The songs are made-up examples. The score is a match to a profile, not a measure of quality.
 
-VibeFinder 1.0 is for a student exploring how a content-based recommender works. It assumes the listener can name one favorite genre, one favorite mood, a target energy between 0 and 1, and whether they like acoustic music. It returns the top 5 songs in a 20-song catalog, with a score and short reasons.
+## How the system works
 
-It is not for a real music service. It should not be used to choose what a real person hears, to decide which artists get promoted, or to judge whether a song is good. The songs are made-up examples. The score is a match to a profile, not a measure of quality.
+The catalog scorer from Module 3 is unchanged. A matching genre adds 2.0 points. A matching mood adds 1.0 point. Energy can add up to 1.5 points when the song is close to the target. Acoustic taste adds a smaller nudge. Songs are sorted from highest score to lowest.
 
----
+Around that scorer I added a few steps. The program first searches listening notes, a genre guide, and short song write-ups. It then builds a listener profile from the request and from the best matching notes. After the list is ranked, a check drops any title that is not in the catalog, refuses questions that are not about music, and attaches a confidence score. A short playlist note is written last, either by a language model that follows a few-shot style or by a template that uses the same score reasons.
 
-## 3. How the Model Works
+If a language-model key is missing, or if a request hits a rate limit, the same path still runs. The program does not invent a model reply to hide the failure.
 
-Each song starts at zero. A matching genre adds 2.0 points. A matching mood adds 1.0 point. Energy is a closeness score: the song can earn up to 1.5 points when its energy equals the target, and it earns less as the gap grows. A song that is too high does not beat a song that is the same distance too low. Acoustic taste nudges the score by a fraction of a point, up or down.
+## Data
 
-The program scores every song, sorts from highest to lowest, and keeps five. The starter code returned the first songs in the file. This version scores the whole catalog and can explain each pick with strings such as `genre match (+2.0)`.
+The catalog still has 20 made-up songs in `data/songs.csv`. The score uses genre, mood, energy, and acousticness. Tempo, valence, and danceability are stored and still not used in the score.
 
----
+The new documents live in `data/knowledge/`. `listening_contexts.md` maps everyday situations, such as studying or a gym session, to the kinds of songs in the catalog. `genre_guide.md` explains exact labels, including the fact that indie pop is not scored as pop. `song_notes.md` has a short paragraph for each title. The first, thinner draft of those notes is kept in `data/knowledge/drafts/song_notes_v1.md` so the retrieval improvement can be compared.
 
-## 4. Data
+There is still no listening history, no lyrics, and no real chart data.
 
-The catalog has 20 songs. The starter file had 10, and I added 10 more. The new genres include folk, r&b, metal, country, electronic, blues, latin, classical, and hip hop. The new moods include sad, romantic, angry, nostalgic, dreamy, and peaceful.
+## Limitations or biases in your system?
 
-Each song has a title, an artist, a genre, a mood, energy, tempo, valence, danceability, and acousticness. The score uses genre, mood, energy, and acousticness. Tempo, valence, and danceability are saved and then ignored.
+The same genre bias from Module 3 is still here, and it is easier to see now that a person can type a request in ordinary language. Genre is worth 2.0 points and mood is worth 1.0, so "sad high energy pop" still puts Sunrise City and Gym Hero first. Those songs are pop and close to energy 0.90, but they are not sad. The only sad songs in the file are slow and not pop. The new warning says the catalog has no song that is both pop and sad, and the confidence score for that run was 0.32. That is better than staying silent, but the ranked list is still shaped by the old weights.
 
-The limits are easy to see. There is one rock song and two pop songs. The only sad songs are slow. There is no listening history and no lyrics. The songs are not from a real chart.
+Other limits remain. Labels have to match exactly, so `indie pop` does not count as `pop`. The catalog is small and uneven: one rock song, two pop songs, and no sad pop song. The retriever is a simple keyword search, not a trained retrieval model, so a poorly worded note can pull in the wrong situation. I saw this during testing, when a gym request briefly inherited a "sad" mood from a lower-ranked note about a catalog gap. I changed the parser so only the two best passages may fill missing profile fields, but a keyword retriever can still be messy.
 
----
+The language-model notes can also sound more confident than the score deserves if I am not careful. That is why the specialist style has to mention the score or a reason, and why the fallback template is built from those reasons directly.
 
-## 5. Strengths
+## Could your AI be misused, and how would you prevent that?
 
-High-Energy Pop puts Sunrise City first. That song is pop, happy, and close to energy 0.90, so the result matches the profile.
+The most likely misuse is treating this like a real recommendation engine: trusting a confident note, assuming a missing style exists, or thinking a high score means a song is "good." Someone could also try to get the language model to talk about things other than this catalog, or to praise a song that was never in the file.
 
-Chill Lofi puts Library Rain first. Its energy is 0.35, the same as the target, and it is lofi, chill, and acoustic. Midnight Coding, the other chill lofi song, is second.
+The main protections are already in the program. Off-topic questions, such as "What is the capital of France?", are refused and no songs are returned. Recommended titles are checked against the catalog, and unknown titles are dropped. When a requested genre and mood do not exist together, the program has to say the fit is weak. Playlist notes are not allowed to invent awards or chart history, and the specialist style is scored against that rule. I would not connect this project to a live user account, a paid playlist, or a real artist catalog without a much larger data set and a human review step.
 
-Deep Intense Rock puts Storm Runner first with 4.9, well ahead of Gym Hero at 3.0. Storm Runner is the only rock song, and it is intense with energy 0.91.
+## What surprised you while testing reliability?
 
-The reasons add up to the printed score. For Sunrise City on the pop profile, 2.0 + 1.0 + 1.4 + 0.3 = 4.7. That made the list easy to trust when it was right.
+Two things surprised me. The first was that "sad high energy pop" still failed in the same way it did in Module 3, even after I added notes that clearly say the catalog has no such song. The notes helped the program warn me, but they did not change the math. Sunrise City still outranked the actually sad songs. I had started to hope that lookup alone would fix the list. It fixed the explanation, not the ranking.
 
----
+The second surprise was how quickly a useful note could also cause a new bug. After I improved the documents, a gym request retrieved a passage about the "sad pop" gap because those words appeared together in the gap discussion. The parser then set the mood to sad, and the confidence score dropped for a request that should have been easy. Reliability was not only about the language model making things up. It was also about my own notes leaking into the wrong step. Limiting profile fill to the top two passages, and preferring the earliest genre label in the text, made the gym and night-drive cases stable again. The harness then passed 8 of 8 saved cases on the rule-based path.
 
-## 6. Limitations and Bias
+I was also surprised, in a more practical way, when the language model hit a free-tier rate limit (`429 RESOURCE_EXHAUSTED`) after a few runs. The program fell back to rules and templates instead of stopping or inventing text. That was the behavior I wanted, but I had not expected to hit the limit so soon.
 
-The clearest weakness is that a genre bonus plus a hole in the catalog can erase a mood request. Restless Sad asks for pop songs that feel sad at energy 0.90, and the catalog has no song that is pop and sad. The only sad songs are Blue Window (folk, energy 0.30) and Rain On The Platform (blues, energy 0.33), so they earn the +1.0 mood point and then lose on energy. Gym Hero is intense, not sad, but the +2.0 pop bonus and a near-perfect energy score give it 4.0 and first place, while Rain On The Platform scores 1.3 and lands at rank 10. Doubling the energy weight in the sensitivity run pushed those sad songs even lower, to ranks 11 and 12, so a bigger energy weight did not fix the hole.
+## Describe your collaboration with AI: one suggestion accepted and one not accepted as written
 
-Other limits showed up too. `indie pop` does not count as `pop`, so Rooftop Lights misses the genre bonus. Equal scores are broken by title, which is why Iron Horizon appears as the fifth High-Energy Pop song ahead of Storm Runner at the same 1.9. Chill Lofi also ranks two LoRoom songs in a row. An optional diversity switch can drop the second LoRoom song. I leave it off, because the song that replaced it was Coffee Shop Stories, which is jazz rather than lofi.
+I used a language model as a coding helper while I designed the new steps, and I also used a language model inside the project for optional parsing and note writing. In both cases I still ran the program, read the output, and kept the parts that I could check.
 
----
+### One suggestion accepted
 
-## 7. Evaluation
+One suggestion I accepted was to retrieve the listening notes first, and only then build the listener profile, instead of guessing the whole profile from the request sentence alone. That idea fit the project well. A request such as "music for late night studying" does not have to say "lofi," but the improved notes do. Once the retriever started running before the parser, that request could pick up genre, energy, and acoustic taste from the documents, and Library Rain rose to the top. I kept this design because I could see the passages in the output and because the first-draft notes failed the same query.
 
-I tested four profiles with `python -m src.main`: High-Energy Pop (pop, happy, energy 0.90, acoustic no), Chill Lofi (lofi, chill, energy 0.35, acoustic yes), Deep Intense Rock (rock, intense, energy 0.90, acoustic no), and Restless Sad (pop, sad, energy 0.90, acoustic no). I looked at the top 5 titles, the scores, and the reason strings. I also halved the genre weight and doubled the energy weight, compared the lists, and put the original weights back. `python -m pytest` checks loading, the genre and mood points, energy closeness, sort order, and the `k` limit.
+### One suggestion not accepted as written
 
-What surprised me is that Restless Sad and Deep Intense Rock returned the same five songs in a different order. I changed the genre from rock to pop and the mood from intense to sad, and a sad song still did not appear. The shared energy target of 0.90, plus a dislike of acoustic music, kept the loud songs in the list.
+One suggestion I did not accept as written was to let the language model choose the songs itself, and to use my point-based scorer only as a backup. That would have been harder to test, easier to invent a title, and it would have hidden the reason strings that already explain a score. It also felt like too large a change for a project that is supposed to extend the Module 3 recommender, not throw it away. I kept the scorer as the only ranker. The language model may help read the request and write a short note, but a recommended title still has to survive the catalog check.
 
-High-Energy Pop compared with Chill Lofi: the lists do not share a title. Pop opens with Sunrise City (4.7) and Gym Hero (4.0). Lofi opens with Library Rain (4.9) and Midnight Coding (4.6). The profiles disagree on genre, mood, energy, and acoustic taste, so the recipe points at opposite ends of the catalog. That split makes sense.
+## Testing and evaluation
 
-High-Energy Pop compared with Deep Intense Rock: Sunrise City leads the pop list because it is happy pop near energy 0.90. Storm Runner leads the rock list at 4.9 because it is intense rock at energy 0.91. Gym Hero is on each list. The pop profile pays it for genre, and the rock profile pays it for the intense mood. The different winners make sense because the genre bonus is large, and the shared energy target explains the overlap.
-
-High-Energy Pop compared with Restless Sad: genre, energy, and acoustic taste stay the same, and only the mood changes from happy to sad. The winner changes from Sunrise City (4.7, with a mood match) to Gym Hero (4.0, with no mood match). No sad song enters the top 5. The score math explains the swap, and it also shows the hole in the catalog.
-
-Chill Lofi compared with Deep Intense Rock: there is no shared title. Library Rain is a slow acoustic lofi match at 4.9. Storm Runner is a loud rock match at 4.9. One target energy is 0.35 and the other is 0.90, and the acoustic preference is flipped. A strong song for one profile is a weak song for the other. That distance makes sense.
-
-Chill Lofi compared with Restless Sad: there is no shared title. Library Rain is slow, acoustic, and lofi. Gym Hero is fast, not acoustic, and pop. All four preferences differ, so the lists should not look alike. They do not.
-
-Deep Intense Rock compared with Restless Sad: the top 5 titles are the same five songs, ordered differently. Storm Runner is first for rock (4.9) because genre and mood match. It falls to fourth for Restless Sad (1.9) because those bonuses disappear. Gym Hero and Sunrise City rise on the sad list only because they are pop and close to energy 0.90. The reorder makes sense. The missing sad songs do not.
-
----
-
-## 8. Future Work
-
-I would use tempo or valence in the score. Those columns are already in the file, and they could separate two songs that share a genre and a mood.
-
-I would treat a near genre as a partial match. Rooftop Lights is tagged `indie pop`, so a pop listener gets no genre points for it.
-
-The diversity switch now exists, and it stays off unless a caller turns it on. A useful next step is to decide when that penalty should turn on by itself. On Chill Lofi it removed the extra LoRoom song, and it also let a jazz song into the top 5.
-
----
-
-## 9. Personal Reflection
-
-### What was your biggest learning moment?
-
-My biggest learning moment was the Restless Sad run. I thought a sad mood would pull sad songs to the top. It did not. Gym Hero, an intense pop song, scored 4.0 and won, and the sad songs stayed at ranks 10 and 11. I could see why once I added the points: genre is worth 2.0, mood is worth 1.0, and I never added a sad pop song with high energy. The list was following my recipe and my file, not a hidden sense of mood.
-
-### How did using AI tools help you, and when did you need to double-check them?
-
-An AI coding assistant helped me draft the scoring function, the command-line layout, and the tests. I still double-checked the work. I ran `python -m src.main` and `python -m pytest`, and I added the printed reasons by hand. Sunrise City's 2.0 + 1.0 + 1.4 + 0.3 really is 4.7. I also did not trust the idea that a bigger energy weight would help the sad profile. The new ranks showed the opposite, so I put the original weights back.
-
-### What surprised you about how simple algorithms can still feel like recommendations?
-
-The Chill Lofi list felt like a real playlist: Library Rain, then Midnight Coding, then another lofi track. The program does not understand music. It only matches genre, mood, energy, and acousticness. It felt personal because those tags are the same words I would use to describe the songs. The simple points were enough to imitate a taste, as long as the tags and the weights agreed.
-
-### What would you try next?
-
-After the first Chill Lofi list, I saw two LoRoom songs in a row. I added an optional diversity penalty for a repeated artist or a repeated genre. With the switch on, Focus Flow dropped out and Coffee Shop Stories, a jazz song, took the last spot, so I left the switch off for the normal profiles. Next I would use the tempo and valence columns, which are loaded and still ignored, and I would try a partial point when the genre is close, such as indie pop for a pop listener. The weight experiment taught me to print the before and after lists before I keep a change.
+`python -m pytest` had 31 passing tests when I recorded the evidence. `python -m src.harness` passed 8 of 8 saved cases on the rule-based path, including the off-topic refusal and the weak-fit warning for sad high-energy pop. A style comparison on Library Rain showed the specialist note passing 6 of 6 checks and the generic baseline passing 4 of 6. The longer command output lives in `logs/` and in `ai_interactions.md`.
